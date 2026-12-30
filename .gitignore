@@ -1,0 +1,9 @@
+build/
+*.o
+*.d
+*.exe
+rapport.csv
+*.log
+.vscode/
+.idea/
+.DS_Store
