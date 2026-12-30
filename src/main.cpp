@@ -1,4 +1,5 @@
 #include "pg/core/Quantity.hpp"
+#include "pg/core/DynamicArray.hpp"
 
 #include <iostream>
 #include <string>
@@ -16,5 +17,15 @@ int main() {
               << "Scenario: " << scenario_path << '\n'
               << "Check: " << power << " * " << one_hour << " = " << energy << '\n';
 
+    pg::DynamicArray<pg::Power> powers;
+    powers.add(pg::Power(15.0));
+    powers.add(pg::Power(27.0));
+
+    std::cout << "Powers (" << powers.get_size() << "): ";
+    for (pg::Power i : powers) {
+        std::cout << i << "  ";
+    }
+    std::cout << '\n';
+    
     return 0;
 }
