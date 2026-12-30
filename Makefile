@@ -5,7 +5,7 @@ CORE_SRC = $(wildcard src/core/*.cpp src/model/*.cpp src/io/*.cpp src/sim/*.cpp)
 UI_SRC = $(wildcard src/ui/*.cpp) src/main.cpp
 TEST_SRC = $(wildcard tests/*.cpp)
 
-all: sim
+all: sim tests
 
 sim:
 	mkdir -p build
@@ -13,7 +13,7 @@ sim:
 
 tests:
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(TEST_SRC) -o build/tests
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(TEST_SRC) -o build/tests -lgtest -lgtest_main -pthread
 
 test: tests
 	./build/tests
