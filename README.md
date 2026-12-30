@@ -5,12 +5,14 @@
 - `g++` (C++17)
 - `make`
 - `SFML 3.1` (interface graphique)
+- `GoogleTest` (tests unitaires)
 
 ## Compilation et exécution
 
 ```bash
 make        # compilation
 make run    # lancer la simulation
+make test   # lancer les tests
 make clean  # supprimer les fichiers compilés
 ```
 

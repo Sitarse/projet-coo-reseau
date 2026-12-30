@@ -1,5 +1,6 @@
 #include "pg/core/Quantity.hpp"
 #include "pg/core/DynamicArray.hpp"
+#include "pg/core/ParamMap.hpp"
 
 #include <iostream>
 #include <string>
@@ -26,6 +27,12 @@ int main() {
         std::cout << i << "  ";
     }
     std::cout << '\n';
+
+    pg::ParamMap params;
+    params.set("pmax", "60");
+    params.set("priorite", "2");
+    std::cout << "Param pmax=" << params.get_number("pmax")
+              << " priorite=" << params.get_int("priorite") << '\n';
     
     return 0;
 }
