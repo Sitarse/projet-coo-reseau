@@ -5,96 +5,243 @@
 
 namespace pg {
 
-/// Units supported by Quantity so different physical units cannot be mixed.
+/** @brief The units. With them we cannot mix MW and MWh. */
 enum class Unit {
-    Power,
-    Energy,
-    Duration,
-    Cost,
-    Emission
+    Power,    ///< MW
+    Energy,   ///< MWh
+    Duration, ///< h
+    Cost,     ///< EUR
+    Emission  ///< tCO2
 };
 
-/// Value with a physical unit checked at compile time.
+/**
+ * @brief A number with a unit. We cannot add a Power and an Energy: it does not compile.
+ *
+ * @tparam U The unit, like Unit::Power.
+ */
 template <Unit U>
 class Quantity {
 
 private:
-    double value = 0.0;
+    double value = 0.0; ///< The number.
 
 public:
-    /// Creates a quantity initialized to 0.
+    /**
+     * @brief Makes a quantity equal to 0.
+     *
+     * @post get_value() == 0.
+     */
     Quantity() = default;
 
-    /// Creates a quantity from a numeric value.
+    /**
+     * @brief Makes a quantity.
+     *
+     * @param value The number.
+     * @post get_value() == value.
+     */
     explicit Quantity(double value);
 
-    /// Returns the opposite value.
+    /**
+     * @brief Changes the sign (5 gives -5).
+     *
+     * @return The new quantity.
+     */
     Quantity operator-() const;
 
-    /// Adds two quantities of the same unit.
+    /**
+     * @brief Adds two quantities.
+     *
+     * @param qt Quantity to add.
+     * @return The result.
+     */
     Quantity operator+(const Quantity& qt) const;
 
-    /// Subtracts two quantities of the same unit.
+    /**
+     * @brief Takes one quantity away from another.
+     *
+     * @param qt Quantity to take away.
+     * @return The result.
+     */
     Quantity operator-(const Quantity& qt) const;
 
-    /// Multiplies this quantity by a number.
+    /**
+     * @brief Multiplies by a number.
+     *
+     * @param factor The number.
+     * @return The result.
+     */
     Quantity operator*(double factor) const;
 
-    /// Divides this quantity by a number (throws if divisor is 0).
+    /**
+     * @brief Divides by a number.
+     *
+     * @param divisor The number.
+     * @return The result.
+     * @throws std::invalid_argument If divisor is 0.
+     */
     Quantity operator/(double divisor) const;
 
-    /// Returns the ratio between two quantities of the same unit (throws if qt is 0).
+    /**
+     * @brief Divides two quantities with the same unit, like flow / capacity.
+     *
+     * @param qt The other quantity.
+     * @return A number with no unit.
+     * @throws std::invalid_argument If qt is 0.
+     */
     double operator/(const Quantity& qt) const;
 
-    /// Adds another quantity to this one.
+    /**
+     * @brief Adds qt to this quantity.
+     *
+     * @param qt Quantity to add.
+     * @return This quantity.
+     */
     Quantity& operator+=(const Quantity& qt);
 
-    /// Subtracts another quantity from this one.
+    /**
+     * @brief Takes qt away from this quantity.
+     *
+     * @param qt Quantity to take away.
+     * @return This quantity.
+     */
     Quantity& operator-=(const Quantity& qt);
 
-    /// Multiplies this quantity in place by a number.
+    /**
+     * @brief Multiplies this quantity by a number.
+     *
+     * @param factor The number.
+     * @return This quantity.
+     */
     Quantity& operator*=(double factor);
 
-    /// Divides this quantity in place by a number (throws if divisor is 0).
+    /**
+     * @brief Divides this quantity by a number.
+     *
+     * @param divisor The number.
+     * @return This quantity.
+     * @throws std::invalid_argument If divisor is 0. The value does not change.
+     */
     Quantity& operator/=(double divisor);
 
+    /**
+     * @brief Are the two numbers exactly the same?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator==(const Quantity& qt) const;
+
+    /**
+     * @brief Are the two numbers different?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator!=(const Quantity& qt) const;
+
+    /**
+     * @brief Is this one smaller than qt?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator<(const Quantity& qt) const;
+
+    /**
+     * @brief Is this one smaller than qt, or equal?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator<=(const Quantity& qt) const;
+
+    /**
+     * @brief Is this one bigger than qt?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator>(const Quantity& qt) const;
+
+    /**
+     * @brief Is this one bigger than qt, or equal?
+     *
+     * @param qt The other quantity.
+     * @return True if yes.
+     */
     bool operator>=(const Quantity& qt) const;
 
-    /// Returns the raw numeric value.
+    /**
+     * @brief Gets the number without the unit.
+     *
+     * @return The number.
+     */
     double get_value() const;
 
-    /// Returns the unit symbol (e.g. "MW", "MWh", "h").
+    /**
+     * @brief Gets the unit as text.
+     *
+     * @return Text like "MW".
+     */
     std::string get_unit() const;
 };
 
-// --- Type aliases and external operators ---
+// --- Short names and other operators ---
 
 using Power = Quantity<Unit::Power>;       ///< Power in MW.
 using Energy = Quantity<Unit::Energy>;     ///< Energy in MWh.
-using Duration = Quantity<Unit::Duration>; ///< Duration in hours.
-using Cost = Quantity<Unit::Cost>;         ///< Cost in EUR.
-using Emission = Quantity<Unit::Emission>; ///< CO2 emissions in tCO2.
+using Duration = Quantity<Unit::Duration>; ///< Time in hours.
+using Cost = Quantity<Unit::Cost>;         ///< Money in EUR.
+using Emission = Quantity<Unit::Emission>; ///< CO2 in tonnes.
 
-/// Multiplies a number on the left by a quantity.
+/**
+ * @brief Same as qt * factor, but with the number first.
+ *
+ * @tparam U The unit.
+ * @param factor The number.
+ * @param qt The quantity.
+ * @return The result.
+ */
 template <Unit U>
 Quantity<U> operator*(double factor, const Quantity<U>& qt);
 
-/// Prints the value followed by its unit (e.g. "50 MW").
+/**
+ * @brief Prints the number and the unit, like "50 MW".
+ *
+ * @tparam U The unit.
+ * @param os Where to print.
+ * @param qt What to print.
+ * @return The stream.
+ */
 template <Unit U>
 std::ostream& operator<<(std::ostream& os, const Quantity<U>& qt);
 
-/// Converts power over a duration into energy (MW * h -> MWh).
+/**
+ * @brief Power times time gives energy (MW * h = MWh).
+ *
+ * @param p The power.
+ * @param dt The time.
+ * @return The energy.
+ */
 Energy operator*(Power p, Duration dt);
 
-/// Converts a duration and power into energy (h * MW -> MWh).
+/**
+ * @brief Same, but with the time first.
+ *
+ * @param dt The time.
+ * @param p The power.
+ * @return The energy.
+ */
 Energy operator*(Duration dt, Power p);
 
-/// Converts energy over a duration into power (MWh / h -> MW, throws if dt is 0).
+/**
+ * @brief Energy divided by time gives power.
+ *
+ * @param e The energy.
+ * @param dt The time.
+ * @return The power.
+ * @throws std::invalid_argument If dt is 0.
+ */
 Power operator/(Energy e, Duration dt);
 
 }
