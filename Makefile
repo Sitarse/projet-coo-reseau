@@ -1,5 +1,11 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -Iinclude
+LDFLAGS =
+
+ifeq ($(shell uname -s),Darwin)
+    CXXFLAGS += -I/opt/homebrew/include
+    LDFLAGS += -L/opt/homebrew/lib
+endif
 
 CORE_SRC = $(wildcard src/core/*.cpp src/model/*.cpp src/io/*.cpp src/sim/*.cpp)
 UI_SRC = $(wildcard src/ui/*.cpp) src/main.cpp
@@ -9,11 +15,11 @@ all: sim tests
 
 sim:
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(UI_SRC) -o build/sim
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(UI_SRC) -o build/sim $(LDFLAGS)
 
 tests:
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(TEST_SRC) -o build/tests -lgtest -lgtest_main -pthread
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(TEST_SRC) -o build/tests $(LDFLAGS) -lgtest -lgtest_main -pthread
 
 test: tests
 	./build/tests
