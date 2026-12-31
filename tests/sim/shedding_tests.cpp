@@ -37,11 +37,10 @@ TEST(SheddingTest, SamePriority) {
     pg::Grid grid;
     pg::Hospital* c2 = new pg::Hospital("C2", pg::Power(18.0), 2);
     pg::Hospital* c1 = new pg::Hospital("C1", pg::Power(22.0), 2);
-    c2->set_file_order(2);
-    c1->set_file_order(1);
-
     grid.add_node(c2);
     grid.add_node(c1);
+    c2->set_file_order(2);
+    c1->set_file_order(1);
 
     pg::StepContext step;
     c2->start_step(step);

@@ -3,13 +3,21 @@
 namespace pg {
 
     Power PriorityShedding::apply(Grid& grid, Power missing_power) const {
+        if (missing_power <= Power(0.0)) {
+            return Power(0.0);
+        }
+
         DynamicArray<Consumer*> list = grid.get_consumers();
         int n = list.get_size();
 
-        // Sort consumers by decreasing priority
+        // Sort consumers by decreasing priority, then by file order
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
-                if (list[j]->get_priority() > list[i]->get_priority()) {
+                bool higher_priority = list[j]->get_priority() > list[i]->get_priority();
+                bool same_priority_earlier = list[j]->get_priority() == list[i]->get_priority()
+                                             && list[j]->get_file_order() < list[i]->get_file_order();
+
+                if (higher_priority || same_priority_earlier) {
                     Consumer* temp = list[i];
                     list[i] = list[j];
                     list[j] = temp;
