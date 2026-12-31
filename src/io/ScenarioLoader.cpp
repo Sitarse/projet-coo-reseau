@@ -43,7 +43,7 @@ Scenario ScenarioLoader::load_from_file(const std::string& file_path) {
         int total_hour = std::stoi(hour_str);
 
         StepContext step;
-        step.step = static_cast<std::size_t>(total_hour);
+        step.step = total_hour;
         step.hour = total_hour % 24;
         step.day = (total_hour / 24) % 7;
         step.clouds = std::stod(clouds_str);
