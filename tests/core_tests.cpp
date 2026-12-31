@@ -53,9 +53,9 @@ TEST(QuantityTest, Comparisons) {
 
 // Printing tests with the unit
 TEST(QuantityTest, Print) {
-    std::ostringstream out;
-    out << pg::Power(50.0) << " / " << pg::Energy(100.0);
-    EXPECT_EQ(out.str(), "50 MW / 100 MWh");
+    std::ostringstream os;
+    os << pg::Power(50.0) << " / " << pg::Energy(100.0);
+    EXPECT_EQ(os.str(), "50 MW / 100 MWh");
 }
 
 // Conversion tests between power, duration and energy
