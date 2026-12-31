@@ -9,7 +9,7 @@ endif
 
 CORE_SRC = $(wildcard src/core/*.cpp src/model/*.cpp src/io/*.cpp src/sim/*.cpp)
 UI_SRC = $(wildcard src/ui/*.cpp) src/main.cpp
-TEST_SRC = $(wildcard tests/*.cpp)
+TEST_SRC = $(wildcard tests/*.cpp tests/*/*.cpp)
 
 all: sim tests
 
