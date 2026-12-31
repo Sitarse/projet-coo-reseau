@@ -1,11 +1,18 @@
 #include "pg/io/ScenarioLoader.hpp"
 
+#include <cstdio>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <stdexcept>
+#include <string>
+
+void write_temp_csv(const std::string& path, const std::string& content) {
+    std::ofstream out(path);
+    out << content;
+}
 
 // Test adding and reading a step
 TEST(ScenarioTest, AddStep) {
-    
     pg::Scenario scenario;
     EXPECT_TRUE(scenario.is_empty());
 
@@ -18,10 +25,8 @@ TEST(ScenarioTest, AddStep) {
     scenario.add_step(step1);
 
     EXPECT_FALSE(scenario.is_empty());
-
     EXPECT_EQ(scenario.get_size(), 1);
     EXPECT_EQ(scenario.at(0).hour, 19);
-
     EXPECT_EQ(scenario.at(0).clouds, 0.15);
     EXPECT_EQ(scenario.at(0).wind_speed, 4.2);
 }
@@ -55,6 +60,48 @@ TEST(ScenarioLoaderTest, LoadDefaultFile) {
 
 // Test loading a missing file
 TEST(ScenarioLoaderTest, MissingFile) {
-    
     EXPECT_THROW(pg::ScenarioLoader::load_from_file("data/unknown.csv"), std::runtime_error);
+}
+
+// Test empty CSV file
+TEST(ScenarioLoaderTest, EmptyFile) {
+    std::string path = "build/test_empty_scenario.csv";
+    write_temp_csv(path, "heure;nuages;vent\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+    std::remove(path.c_str());
+}
+
+// Test clouds outside [0, 1]
+TEST(ScenarioLoaderTest, InvalidClouds) {
+    std::string path = "build/test_bad_clouds.csv";
+    write_temp_csv(path, "heure;nuages;vent\n0;1.5;3.0\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+    std::remove(path.c_str());
+}
+
+// Test negative wind speed
+TEST(ScenarioLoaderTest, NegativeWind) {
+    std::string path = "build/test_bad_wind.csv";
+    write_temp_csv(path, "heure;nuages;vent\n0;0.5;-2.0\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+    std::remove(path.c_str());
+}
+
+// Test non-consecutive hours
+TEST(ScenarioLoaderTest, InvalidHourOrder) {
+    std::string path = "build/test_bad_hours.csv";
+    write_temp_csv(path, "heure;nuages;vent\n0;0.5;2.0\n2;0.5;2.0\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+    std::remove(path.c_str());
+}
+
+// Test invalid CSV format or non-numeric values
+TEST(ScenarioLoaderTest, InvalidFormat) {
+    std::string path = "build/test_bad_format.csv";
+    write_temp_csv(path, "heure;nuages;vent\n0;0.5abc;2.0\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+
+    write_temp_csv(path, "heure;nuages;vent\n0;0.5;2.0;99\n");
+    EXPECT_THROW(pg::ScenarioLoader::load_from_file(path), std::runtime_error);
+    std::remove(path.c_str());
 }
