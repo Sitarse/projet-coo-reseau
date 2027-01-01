@@ -18,7 +18,7 @@ namespace pg {
              *
              * @return Text like "Economic", "Low carbon" or "Smoothing".
              */
-            virtual std::string get_name() = 0;
+            virtual std::string get_name() const = 0;
 
             /**
              * @brief Sets the power of thermal plants and batteries for one step.
@@ -26,7 +26,7 @@ namespace pg {
              * @param grid The grid to control.
              * @param step Time and weather of the step.
              */
-            virtual void dispatch(Grid& grid, const StepContext& step) = 0;
+            virtual void dispatch(Grid& grid, const StepContext& step) const = 0;
     };
 
     /** @brief S1: uses cheapest thermal plants first (coal before gas). */
@@ -42,8 +42,8 @@ namespace pg {
              */
             explicit EconomicStrategy(double reserve = 0.2);
 
-            std::string get_name() override;
-            void dispatch(Grid& grid, const StepContext& step) override;
+            std::string get_name() const override;
+            void dispatch(Grid& grid, const StepContext& step) const override;
     };
 
     /** @brief S2: uses cleanest thermal plants first (gas before coal) and keeps a 20% battery reserve. */
@@ -59,7 +59,24 @@ namespace pg {
              */
             explicit LowCarbonStrategy(double reserve = 0.2);
 
-            std::string get_name() override;
-            void dispatch(Grid& grid, const StepContext& step) override;
+            std::string get_name() const override;
+            void dispatch(Grid& grid, const StepContext& step) const override;
+    };
+
+    /** @brief S3: uses batteries to keep thermal plants stable. */
+    class SmoothStrategy : public Strategy {
+        private:
+            double reserve; ///< Fraction of battery energy kept for emergencies.
+
+        public:
+            /**
+             * @brief Makes the smoothing strategy.
+             *
+             * @param reserve Battery reserve ratio, 0.2 by default.
+             */
+            explicit SmoothStrategy(double reserve = 0.2);
+
+            std::string get_name() const override;
+            void dispatch(Grid& grid, const StepContext& step) const override;
     };
 }

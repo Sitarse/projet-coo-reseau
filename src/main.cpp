@@ -106,6 +106,19 @@ int main() {
     std::cout << "Strategy: " << strat2.get_name() << std::endl;
     std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
     std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "B1: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
+
+    // Test S3
+    for (pg::Node* node : grid.get_nodes()) {
+        node->start_step(sc.at(0));
+    }
+
+    pg::SmoothStrategy strat3;
+    strat3.dispatch(grid, sc.at(0));
+
+    std::cout << "Strategy: " << strat3.get_name() << std::endl;
+    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
     std::cout << "B1: " << grid.find_node("B1")->get_power() << std::endl;
 
     return 0;
