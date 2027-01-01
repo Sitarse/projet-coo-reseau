@@ -1,5 +1,7 @@
 #include "pg/io/GridLoader.hpp"
 #include "pg/io/ScenarioLoader.hpp"
+#include "pg/model/Junction.hpp"
+#include "pg/model/RenewablePlants.hpp"
 #include "pg/sim/Simulation.hpp"
 
 #include <cmath>

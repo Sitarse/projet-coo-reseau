@@ -58,14 +58,14 @@ namespace pg {
              *
              * @return True if all hours ran.
              */
-            bool is_finished();
+            bool is_finished() const;
 
             /**
              * @brief Gets the next hour number.
              *
              * @return Hour number, starting at 0.
              */
-            int get_current_step();
+            int get_current_step() const;
 
             /**
              * @brief Gets the current strategy.

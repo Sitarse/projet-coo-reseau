@@ -55,6 +55,18 @@ namespace pg {
                 excess -= (b->get_charge_power() - before);
             }
         }
+
+        for (RenewableProducer* r : grid.get_renewables()) {
+            if (excess > Power(0.0) && r->get_power() > Power(0.0)) {
+                Power before = r->get_power();
+                Power cut = excess;
+                if (cut > before) {
+                    cut = before;
+                }
+                r->set_power(before - cut);
+                excess -= cut;
+            }
+        }
         return excess;
     }
 
@@ -103,11 +115,11 @@ namespace pg {
         delete shedding;
     }
 
-    bool Simulation::is_finished() {
+    bool Simulation::is_finished() const {
         return current_step >= scenario.get_size();
     }
 
-    int Simulation::get_current_step() {
+    int Simulation::get_current_step() const {
         return current_step;
     }
 
@@ -125,6 +137,7 @@ namespace pg {
 
     void Simulation::reset() {
         grid->reset();
+        current_step = 0;
     }
 
     StepResult Simulation::step() {
