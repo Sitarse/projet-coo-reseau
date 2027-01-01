@@ -52,8 +52,8 @@ int main() {
     step.clouds = 0.5;
     step.wind_speed = 7.5;
 
-    pg::SolarPlant s1("S1", pg::Power(50.0));
-    pg::WindTurbine w1("W1", pg::Power(40.0));
+    pg::SolarPlant s1("SolarPlant", pg::Power(50.0));
+    pg::WindTurbine w1("WindTurbine", pg::Power(40.0));
     s1.start_step(step);
     w1.start_step(step);
 
@@ -61,8 +61,8 @@ int main() {
     std::cout << w1.get_details() << "\n" << std::endl;
 
     // Test thermal plants
-    pg::GasPlant g1("G1", pg::Power(60.0), 20.0, 90.0, 0.4, pg::Power(0.0));
-    pg::CoalPlant c1("C1", pg::Power(30.0), 5.0, 40.0, 0.95, pg::Power(10.0));
+    pg::GasPlant g1("GasPlant", pg::Power(60.0), 20.0, 90.0, 0.4, pg::Power(0.0));
+    pg::CoalPlant c1("CoalPlant", pg::Power(30.0), 5.0, 40.0, 0.95, pg::Power(10.0));
     g1.start_step(step);
     c1.start_step(step);
     g1.set_power(pg::Power(35.0), one_hour);
@@ -91,9 +91,9 @@ int main() {
     strat1.dispatch(grid, sc.at(0));
 
     std::cout << "Strategy: " << strat1.get_name() << std::endl;
-    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
-    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
-    std::cout << "B1: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
+    std::cout << "GasPlant: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "CoalPlant: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "Battery: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
 
     // Test S2
     for (pg::Node* node : grid.get_nodes()) {
@@ -104,9 +104,9 @@ int main() {
     strat2.dispatch(grid, sc.at(0));
 
     std::cout << "Strategy: " << strat2.get_name() << std::endl;
-    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
-    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
-    std::cout << "B1: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
+    std::cout << "GasPlant: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "CoalPlant: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "Battery: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
 
     // Test S3
     for (pg::Node* node : grid.get_nodes()) {
@@ -117,9 +117,9 @@ int main() {
     strat3.dispatch(grid, sc.at(0));
 
     std::cout << "Strategy: " << strat3.get_name() << std::endl;
-    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
-    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
-    std::cout << "B1: " << grid.find_node("B1")->get_power() << std::endl;
+    std::cout << "GasPlant: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "CoalPlant: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "Battery: " << grid.find_node("B1")->get_power() << std::endl;
 
     return 0;
 }
