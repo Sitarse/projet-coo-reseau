@@ -10,12 +10,13 @@ endif
 CORE_SRC = $(wildcard src/core/*.cpp src/model/*.cpp src/io/*.cpp src/sim/*.cpp)
 UI_SRC = $(wildcard src/ui/*.cpp) src/main.cpp
 TEST_SRC = $(wildcard tests/*.cpp tests/*/*.cpp)
+SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-system
 
 all: sim tests
 
 sim:
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(UI_SRC) -o build/sim $(LDFLAGS)
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(UI_SRC) -o build/sim $(LDFLAGS) $(SFML_LIBS)
 
 tests:
 	mkdir -p build
