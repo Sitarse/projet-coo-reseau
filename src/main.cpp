@@ -1,10 +1,12 @@
 #include "pg/core/DynamicArray.hpp"
 #include "pg/core/ParamMap.hpp"
 #include "pg/core/Quantity.hpp"
+#include "pg/io/GridLoader.hpp"
 #include "pg/io/ScenarioLoader.hpp"
 #include "pg/model/Junction.hpp"
 #include "pg/model/RenewablePlants.hpp"
 #include "pg/model/ThermalPlants.hpp"
+#include "pg/sim/Strategy.hpp"
 
 #include <iostream>
 #include <string>
@@ -13,15 +15,15 @@ int main() {
     std::string grid_path = "data/reseau.txt";
     std::string scenario_path = "data/scenario.csv";
 
-    std::cout << "PowerGrid Simulator\n";
-    std::cout << "Grid: " << grid_path << "\n";
-    std::cout << "Scenario: " << scenario_path << "\n\n";
+    std::cout << "PowerGrid Simulator" << std::endl;
+    std::cout << "Grid: " << grid_path << std::endl;
+    std::cout << "Scenario: " << scenario_path << "\n" << std::endl;
 
     // Test Quantity
     pg::Power power(50.0);
     pg::Duration one_hour(1.0);
     pg::Energy energy = power * one_hour;
-    std::cout << "Energy: " << power << " * " << one_hour << " = " << energy << "\n";
+    std::cout << "Energy: " << power << " * " << one_hour << " = " << energy << std::endl;
 
     // Test DynamicArray
     pg::DynamicArray<pg::Power> powers;
@@ -32,13 +34,13 @@ int main() {
     for (pg::Power p : powers) {
         std::cout << p << " ";
     }
-    std::cout << "\n";
+    std::cout << std::endl;
 
     // Test ParamMap
     pg::ParamMap params;
     params.set("pmax", "60");
     params.set("priorite", "2");
-    std::cout << "Param pmax=" << params.get_number("pmax") << ", priorite=" << params.get_int("priorite") << "\n\n";
+    std::cout << "Param pmax=" << params.get_number("pmax") << ", priorite=" << params.get_int("priorite") << "\n" << std::endl;
 
     // Test Junction
     pg::Junction j0("J0");
@@ -75,8 +77,36 @@ int main() {
     // Test scenario loading
     pg::Scenario sc = pg::ScenarioLoader::load_from_file(scenario_path);
     std::cout << "Scenario hours: " << sc.get_size() << std::endl;
-    std::cout << "Hour 0: clouds=" << sc.at(0).clouds << ", wind=" << sc.at(0).wind_speed << " m/s\n";
-    std::cout << "Hour 167: clouds=" << sc.at(167).clouds << ", wind=" << sc.at(167).wind_speed << " m/s\n";
+    std::cout << "Hour 0: clouds=" << sc.at(0).clouds << ", wind=" << sc.at(0).wind_speed << " m/s" << std::endl;
+    std::cout << "Hour 167: clouds=" << sc.at(167).clouds << ", wind=" << sc.at(167).wind_speed << " m/s\n" << std::endl;
+
+    // Test strategy on the real grid (hour 0)
+    pg::Grid grid = pg::GridLoader::load_from_file(grid_path);
+    for (pg::Node* node : grid.get_nodes()) {
+        node->start_step(sc.at(0));
+    }
+
+    // Test S1
+    pg::EconomicStrategy strat1;
+    strat1.dispatch(grid, sc.at(0));
+
+    std::cout << "Strategy: " << strat1.get_name() << std::endl;
+    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "B1: " << grid.find_node("B1")->get_power() << "\n" << std::endl;
+
+    // Test S2
+    for (pg::Node* node : grid.get_nodes()) {
+        node->start_step(sc.at(0));
+    }
+
+    pg::LowCarbonStrategy strat2;
+    strat2.dispatch(grid, sc.at(0));
+
+    std::cout << "Strategy: " << strat2.get_name() << std::endl;
+    std::cout << "G1: " << grid.find_node("G1")->get_power() << std::endl;
+    std::cout << "C1: " << grid.find_node("C1")->get_power() << std::endl;
+    std::cout << "B1: " << grid.find_node("B1")->get_power() << std::endl;
 
     return 0;
 }
