@@ -9,7 +9,7 @@ endif
 
 CORE_SRC = $(wildcard src/core/*.cpp src/model/*.cpp src/io/*.cpp src/sim/*.cpp)
 UI_SRC = $(wildcard src/ui/*.cpp) src/main.cpp
-TEST_SRC = $(wildcard tests/*.cpp tests/*/*.cpp)
+TEST_SRC = src/ui/TreeLayout.cpp $(wildcard tests/*.cpp tests/*/*.cpp)
 SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-system
 
 all: sim tests
