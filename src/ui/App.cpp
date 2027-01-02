@@ -10,8 +10,17 @@
 namespace pg {
 
 App::App(const Grid& grid)
-    : grid(grid),
-      window(sf::VideoMode({1000u, 700u}), "PowerGrid Simulator") {
+    : grid(grid) {
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 4;
+
+    window.create(
+        sf::VideoMode({1000u, 700u}),
+        "PowerGrid Simulator",
+        sf::Style::Titlebar | sf::Style::Close,
+        sf::State::Windowed,
+        settings
+    );
     window.setFramerateLimit(60);
 
     if (!load_font()) {
@@ -302,9 +311,9 @@ void App::draw_centered_text(const std::string& str, float x, float y,
     sf::Text text(font, str, size);
     text.setFillColor(color);
     sf::FloatRect bounds = text.getLocalBounds();
-    text.setOrigin({bounds.position.x + bounds.size.x / 2.0f,
-                    bounds.position.y + bounds.size.y / 2.0f});
-    text.setPosition({x, y});
+    text.setOrigin({std::round(bounds.position.x + bounds.size.x / 2.0f),
+                    std::round(bounds.position.y + bounds.size.y / 2.0f)});
+    text.setPosition({std::round(x), std::round(y)});
     window.draw(text);
 }
 
