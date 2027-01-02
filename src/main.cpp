@@ -25,7 +25,7 @@ int main(int argc, char* argv[]) {
                   << grid.get_lines().get_size() << " lines\n";
         std::cout << "Loaded scenario: " << scenario.get_size() << " steps\n";
 
-        pg::App app;
+        pg::App app(grid);
         app.run();
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
